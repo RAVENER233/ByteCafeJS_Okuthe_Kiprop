@@ -1,15 +1,15 @@
-// Bill Splitter – Part 9 Debug Clinic. This file contains bugs!
+// Bill Splitter – Part 9 Debug Clinic. Fixed!
 
 const tips = [0, 10, 15, 20];
 let selectedTip = 0;
 
 const tipBox = document.querySelector('#tips');
-const billInput = document.querySelector('#bil');
+const billInput = document.querySelector('#bill');            // fix 2
 const peopleInput = document.querySelector('#people');
 const result = document.querySelector('#result');
 
 // Create one button per tip
-for (let i = 0; i <= tips.length; i++) {
+for (let i = 0; i < tips.length; i++) {                       // fix 3
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'tip-btn';
@@ -19,30 +19,33 @@ for (let i = 0; i <= tips.length; i++) {
 }
 
 // Remember which tip was clicked
-document.querySelectorAll('.tip-btn').addEventListener('click', (event) => {
-  selectedTip = Number(event.target.dataset.tip);
+tipBox.addEventListener('click', (event) => {                 // fix 4
+  const clicked = event.target.closest('.tip-btn');
+  if (!clicked) return;
+  selectedTip = Number(clicked.dataset.tip);
   for (const b of tipBox.querySelectorAll('.tip-btn')) {
-    b.classList.toggle('selected', b === event.target);
+    b.classList.toggle('selected', b === clicked);
   }
 });
 
 // Round to whole shillings
-const round = (x) => { Math.round(x) };
+const round = (x) => Math.round(x);                           // fix 5
 
 const formatKsh = (amount) => `KSh ${amount.toLocaleString('en-KE')}`;
 
-document.querySelector('#split-form').addEventListner('submit', (event) => {
-  const bill = billInput.value;
-  let people = Number(peopleInput.value);
+document.querySelector('#split-form').addEventListener('submit', (event) => { // fix 6
+  event.preventDefault();                                     // fix 7
 
-  if (people = 0) {
+  const bill = Number(billInput.value);                       // fix 8
+  const people = Number(peopleInput.value);
+
+  if (people < 1) {                                           // fix 9
     result.textContent = 'Please enter at least 1 person.';
     return;
   }
 
-  const total = 0;
-  total = bill + bill * selectedTip / 100;
+  const total = round(bill + bill * selectedTip / 100);       // fix 10
   const each = round(total / people);
 
-  result.innerHtml = `Total with ${selectedTip}% tip: ${formatKsh(total)} – each person pays ${formatKsh(each)}`;
+  result.textContent = `Total with ${selectedTip}% tip: ${formatKsh(total)} – each person pays ${formatKsh(each)}`; // fix 11
 });
