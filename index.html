@@ -17,12 +17,22 @@
       <span>The Byte Café</span>
     </a>
     <nav aria-label="Main navigation">
+      <label for="sort">Sort by:</label>
+      <select id="sort">
+        <option value="name">Name</option>
+        <option value="price-low">Price: low–high</option>
+        <option value="price-high">Price: high–low</option>
+      </select>
       <ul class="nav-list">
         <li><a href="#menu">Menu</a></li>
         <li><a href="#order">Order <span class="order-count" id="order-count">0</span></a></li>
         <li><a href="#events">Events</a></li>
         <li><a href="#contact">Contact</a></li>
+         <li><button type="button" id="dark-toggle" aria-pressed="false">
+          Dark mode
+        </button></li>
       </ul>
+   
     </nav>
   </header>
 

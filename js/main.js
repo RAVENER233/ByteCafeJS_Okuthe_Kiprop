@@ -43,6 +43,8 @@ let menu = [];
 let category = 'all';          // the active filter button
 let searchText = '';           // what is typed in the search box
 let order = [];                // PART 6: change to  let order = loadOrder();
+let sortOrder = 'name';
+
 
 // ---------------------------------------------------------------------
 // PART 4 – Render the menu: create one table row per item
@@ -50,64 +52,55 @@ let order = [];                // PART 6: change to  let order = loadOrder();
 const menuBody = document.querySelector('#menu-body');
 const menuStatus = document.querySelector('#menu-status');
 
-// 4a. Return a <tr> with five <td>s: name, description, size, price, Add button
+// Create one table row for each menu item
 function createRow(item) {
   const tr = document.createElement('tr');
 
   const name = document.createElement('td');
   name.textContent = item.name;
 
-  function createRow(item) {
-  const tr = document.createElement('tr');
- 
-  const name = document.createElement('td');
-  name.textContent = item.name;
- 
   const description = document.createElement('td');
   description.textContent = item.description;
- 
+
   const size = document.createElement('td');
   size.textContent = item.size;
- 
+
   const price = document.createElement('td');
   price.textContent = item.price;
   price.classList.add('num');
- 
+
   const action = document.createElement('td');
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'add-btn';
   button.textContent = 'Add';
-  button.dataset.id = item.id;                       // <button data-id="3">
+  button.dataset.id = item.id;
   button.setAttribute('aria-label', `Add ${item.name} to your order`);
   action.append(button);
- 
+
   tr.append(name, description, size, price, action);
   return tr;
 }
 
-  tr.append(name);             // TODO 4a: append all five cells
-  return tr;
-}
-
-// 4b. Empty the table body, then add one row per visible item
+// Display the filtered and sorted menu items
 function renderMenu() {
-  const visible = menu;        // PART 5: filter by category and search text
+  let visible = searchItems(
+    filterByCategory(menu, category),
+    searchText
+  );
 
-  function renderMenu() {
-  const visible = menu;        // PART 5 will change this line
- 
-  menuBody.replaceChildren();                       // remove the old rows
-  for (const item of visible) {
-    menuBody.append(createRow(item));
+  if (sortOrder === 'name') {
+    visible = visible.toSorted((a, b) =>
+      a.name.localeCompare(b.name)
+    );
+  } else if (sortOrder === 'price-low') {
+    visible = visible.toSorted((a, b) => a.price - b.price);
+  } else if (sortOrder === 'price-high') {
+    visible = visible.toSorted((a, b) => b.price - a.price);
   }
-}
-
-  // TODO 5c: update menuStatus ("Showing 4 of 12 items" / "No items match your search.")
-  function renderMenu() {
-  const visible = searchItems(filterByCategory(menu, category), searchText);
 
   menuBody.replaceChildren();
+
   for (const item of visible) {
     menuBody.append(createRow(item));
   }
@@ -115,10 +108,20 @@ function renderMenu() {
   if (visible.length === 0) {
     menuStatus.textContent = 'No items match your search.';
   } else {
-    menuStatus.textContent = `Showing ${visible.length} of ${menu.length} items`;
+    menuStatus.textContent =
+      `Showing ${visible.length} of ${menu.length} items`;
   }
 }
-}
+
+// Sort control
+const sortSelect = document.querySelector('#sort');
+
+sortSelect.addEventListener('change', (event) => {
+  sortOrder = event.target.value;
+  renderMenu();
+});
+
+
 
 // ---------------------------------------------------------------------
 // PART 5 – Events: filter buttons and the search box
@@ -141,6 +144,38 @@ filters.addEventListener('click', (event) => {
 document.querySelector('#search').addEventListener('input', (event) => {
   searchText = event.target.value;
   renderMenu();
+});
+
+// 5c. Keyboard: Escape clears the search
+const searchInput = document.querySelector('#search');
+
+searchInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    searchInput.value = '';
+    searchText = '';
+    renderMenu();
+  }
+});
+
+// Dark mode toggle
+const darkToggle = document.querySelector('#dark-toggle');
+
+// Restore saved preference
+const savedTheme = localStorage.getItem('byteCafeTheme');
+
+if (savedTheme === 'dark') {
+  document.body.classList.add('dark');
+  darkToggle.textContent = 'Light mode';
+  darkToggle.setAttribute('aria-pressed', 'true');
+}
+
+darkToggle.addEventListener('click', () => {
+  const isDark = document.body.classList.toggle('dark');
+
+  darkToggle.textContent = isDark ? 'Light mode' : 'Dark mode';
+  darkToggle.setAttribute('aria-pressed', String(isDark));
+
+  localStorage.setItem('byteCafeTheme', isDark ? 'dark' : 'light');
 });
 
 
