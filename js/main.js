@@ -105,16 +105,44 @@ function renderMenu() {
 }
 
   // TODO 5c: update menuStatus ("Showing 4 of 12 items" / "No items match your search.")
+  function renderMenu() {
+  const visible = searchItems(filterByCategory(menu, category), searchText);
+
+  menuBody.replaceChildren();
+  for (const item of visible) {
+    menuBody.append(createRow(item));
+  }
+
+  if (visible.length === 0) {
+    menuStatus.textContent = 'No items match your search.';
+  } else {
+    menuStatus.textContent = `Showing ${visible.length} of ${menu.length} items`;
+  }
+}
 }
 
 // ---------------------------------------------------------------------
 // PART 5 – Events: filter buttons and the search box
 // ---------------------------------------------------------------------
 // 5a. Filter buttons (one listener on .filters)
+const filters = document.querySelector('.filters');
 
+filters.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter');
+  if (!button) return;                               // clicked between the buttons
+
+  category = button.dataset.category;
+  for (const b of filters.querySelectorAll('.filter')) {
+    b.classList.toggle('is-active', b === button);
+  }
+  renderMenu();
+});
 
 // 5b. Search box ("input" event)
-
+document.querySelector('#search').addEventListener('input', (event) => {
+  searchText = event.target.value;
+  renderMenu();
+});
 
 
 // ---------------------------------------------------------------------
