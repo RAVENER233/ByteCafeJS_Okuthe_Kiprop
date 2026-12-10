@@ -152,7 +152,16 @@ const orderList = document.querySelector('#order-list');
 const orderEmpty = document.querySelector('#order-empty');
 
 // 6a. ONE click listener on menuBody for every Add button
-
+menuBody.addEventListener('click', (event) => {
+  const button = event.target.closest('.add-btn');
+  if (!button) return;
+ 
+  const id = Number(button.dataset.id);              // data-* values are strings
+  const item = menu.find((m) => m.id === id);
+  order = addToOrder(order, item);
+  saveOrder();
+  renderOrder();
+});
 
 // 6b. Draw the order (given – read it carefully, you will be asked about it)
 function renderOrder() {
@@ -174,10 +183,30 @@ function renderOrder() {
 }
 
 // 6c. Remove buttons (delegation on orderList) and the "Clear order" button
-
+orderList.addEventListener('click', (event) => {
+  const button = event.target.closest('.remove-btn');
+  if (!button) return;
+ 
+  order = removeFromOrder(order, Number(button.dataset.id));
+  saveOrder();
+  renderOrder();
+});
+ 
+document.querySelector('#clear-order').addEventListener('click', () => {
+  let order = loadOrder();
+  saveOrder();
+  renderOrder();
+});
 
 // 6d. saveOrder() and loadOrder() with localStorage
-
+function saveOrder() {
+  localStorage.setItem('byteCafeOrder', JSON.stringify(order));
+}
+ 
+function loadOrder() {
+  const saved = localStorage.getItem('byteCafeOrder');
+  return saved ? JSON.parse(saved) : [];
+}
 
 
 // ---------------------------------------------------------------------
